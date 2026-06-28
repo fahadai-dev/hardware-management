@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Shishir Khan Enterprise — Hardware Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#04070f;--bg2:#070d1a;--bg3:#0c1526;--bg4:#111e35;
+  --border:#162035;--border2:#1e2e4a;--border3:#243558;
+  --text:#d6e4ff;--text2:#6b88b5;--text3:#334d78;
+  --cyan:#00d4ff;--cyan-dim:#00d4ff18;--cyan-glow:#00d4ff33;
+  --amber:#ffb340;--amber-dim:#ffb34018;--amber-glow:#ffb34030;
+  --green:#00ff88;--green-dim:#00ff8818;
+  --red:#ff3355;--red-dim:#ff335520;
+  --purple:#a855f7;--purple-dim:#a855f720;
+  --SB:252px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.5;overflow:hidden}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:var(--border3);border-radius:9px}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:40px 40px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,#000 20%,transparent 100%);opacity:.4}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 60% 40% at 10% 20%,#00d4ff0a 0%,transparent 60%),
+    radial-gradient(ellipse 50% 50% at 90% 80%,#ffb34008 0%,transparent 60%)}
+.app{display:flex;flex-direction:column;height:100vh;position:relative;z-index:1}
+
+/* TOPBAR */
+.topbar{height:54px;display:flex;align-items:center;gap:10px;padding:0 16px;
+  background:linear-gradient(90deg,var(--bg2),var(--bg));border-bottom:1px solid var(--border2);
+  flex-shrink:0;position:relative;z-index:200;}
+.topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--amber-glow),transparent)}
+.menu-toggle{width:32px;height:32px;border-radius:6px;background:var(--bg3);border:1px solid var(--border2);
+  color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;transition:.15s;}
+.menu-toggle:hover{background:var(--amber-dim);color:var(--amber);border-color:var(--amber-glow)}
+.logo-badge{display:inline-flex;align-items:center;gap:4px;font-size:9px;letter-spacing:1.5px;
+  font-family:'Share Tech Mono',monospace;color:var(--amber);padding:3px 7px;border:1px solid var(--amber-glow);
+  border-radius:3px;background:var(--amber-dim);flex-shrink:0;}
+.logo-badge::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--amber);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.shop-title{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px;
+  flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.shop-title span{color:var(--amber);text-shadow:0 0 15px var(--amber)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.header-clock{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--amber);letter-spacing:.5px;flex-shrink:0}
+.hdr-btns{display:flex;gap:6px;flex-shrink:0}
+
+.body-row{display:flex;flex:1;overflow:hidden;position:relative}
+.sb-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:299;display:none;opacity:0;transition:opacity .25s}
+.sb-overlay.open{display:block;opacity:1}
+
+/* SIDEBAR */
+#sidebar{width:var(--SB);min-width:var(--SB);background:linear-gradient(180deg,var(--bg2),var(--bg));
+  border-right:1px solid var(--border2);display:flex;flex-direction:column;overflow:hidden;
+  z-index:300;flex-shrink:0;transition:transform .25s cubic-bezier(.4,0,.2,1);position:relative;}
+#sidebar::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--amber),transparent);box-shadow:0 0 20px var(--amber)}
+.sidebar-logo{padding:16px 16px 12px;border-bottom:1px solid var(--border)}
+.sb-shop-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:16px;line-height:1.2}
+.sb-shop-name span{color:var(--amber);text-shadow:0 0 15px var(--amber)}
+.sb-sub{font-size:9px;color:var(--text3);font-family:'Share Tech Mono',monospace;letter-spacing:.5px;margin-top:2px}
+.sidebar-nav{flex:1;padding:8px;overflow-y:auto;display:flex;flex-direction:column;gap:1px}
+.nav-sec-lbl{font-size:9px;letter-spacing:2px;color:var(--text3);font-family:'Share Tech Mono',monospace;padding:8px 10px 3px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:6px;cursor:pointer;
+  color:var(--text2);font-size:13px;font-weight:500;transition:.15s;border:1px solid transparent;white-space:nowrap;user-select:none;position:relative;}
+.nav-item:hover{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+.nav-item.active{background:var(--amber-dim);color:var(--amber);border-color:var(--amber-glow)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:2px;border-radius:0 2px 2px 0;background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.nav-icon{width:16px;height:16px;flex-shrink:0;opacity:.6}
+.nav-item.active .nav-icon{opacity:1}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:99px;font-family:'Share Tech Mono',monospace;display:none}
+.sidebar-footer{padding:10px 12px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.live-text{font-size:10px;font-weight:600;color:var(--green);font-family:'Share Tech Mono',monospace;letter-spacing:1px}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+#page-title-bar{height:46px;border-bottom:1px solid var(--border2);display:flex;align-items:center;
+  padding:0 18px;gap:10px;background:var(--bg2);flex-shrink:0;}
+.page-title-text{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:15px;letter-spacing:.5px;flex:1}
+#content{flex:1;overflow-y:auto;padding:16px}
+.page{display:none}.page.active{display:block}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:6px;border:none;
+  cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;transition:.15s;white-space:nowrap;user-select:none}
+.btn-amber{background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber-glow)}.btn-amber:hover{background:var(--amber-glow)}
+.btn-secondary{background:var(--bg3);color:var(--text2);border:1px solid var(--border2)}.btn-secondary:hover{background:var(--bg4);color:var(--text)}
+.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid #ff335530}
+.btn-green{background:var(--green-dim);color:var(--green);border:1px solid #00ff8830}.btn-green:hover{background:#00ff8825}
+.btn-sm{padding:5px 9px;font-size:11px}
+.btn-icon{padding:6px;border-radius:5px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;transition:.15s;display:inline-flex;align-items:center}
+.btn-icon:hover{background:var(--bg4);color:var(--text)}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stat-card{background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:14px 16px;position:relative;overflow:hidden;transition:.2s}
+.stat-card::after{content:'';position:absolute;top:-30px;right:-30px;width:70px;height:70px;border-radius:50%;opacity:.06;filter:blur(18px)}
+.stat-card.cyan-card::after{background:var(--cyan)}.stat-card.amber-card::after{background:var(--amber)}
+.stat-card:hover{border-color:var(--border3);transform:translateY(-1px)}
+.stat-label{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);font-family:'Share Tech Mono',monospace;margin-bottom:8px}
+.stat-value{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:22px;color:var(--text)}
+.stat-value.cyan-v{color:var(--cyan);text-shadow:0 0 15px var(--cyan-glow)}
+.stat-value.amber-v{color:var(--amber);text-shadow:0 0 15px var(--amber-glow)}
+.stat-sub{font-size:10px;color:var(--text3);margin-top:3px;font-family:'Share Tech Mono',monospace}
+.stat-bar{height:2px;background:var(--border);border-radius:9px;margin-top:8px;overflow:hidden}
+.stat-bar-fill{height:100%;border-radius:9px;transition:.5s ease}
+.cyan-bar{background:linear-gradient(90deg,var(--cyan),#00a8cc)}
+.amber-bar{background:linear-gradient(90deg,var(--amber),#cc8a00)}
+
+/* SECTION */
+.section{background:var(--bg2);border:1px solid var(--border2);border-radius:10px;margin-bottom:12px;overflow:hidden;position:relative}
+.section::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--border3),transparent)}
+.section-header{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.section-title{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px;flex:1}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:400px}
+th{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);font-weight:600;
+  padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);font-family:'Share Tech Mono',monospace;background:var(--bg);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+tr.new-row td{animation:glowRow .8s ease}
+@keyframes glowRow{0%{background:#00ff8815}100%{background:transparent}}
+
+/* PILLS */
+.stock-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;font-family:'Share Tech Mono',monospace;white-space:nowrap}
+.stock-pill.ok{background:var(--green-dim);color:var(--green);border:1px solid #00ff8825}
+.stock-pill.low{background:var(--amber-dim);color:var(--amber);border:1px solid #ffb34025}
+.stock-pill.out{background:var(--red-dim);color:var(--red);border:1px solid #ff335525}
+.cat-pill{display:inline-flex;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600;font-family:'Share Tech Mono',monospace;background:var(--purple-dim);color:var(--purple);border:1px solid #a855f725}
+
+/* SEARCH */
+.search-box{display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:5px 10px}
+.search-box:focus-within{border-color:var(--amber-glow)}
+.search-box input{background:transparent;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:12px;flex:1;min-width:80px}
+.search-box input::placeholder{color:var(--text3)}
+.filter-tabs{display:flex;gap:5px;flex-wrap:wrap}
+.filter-tab{padding:3px 10px;border-radius:4px;font-size:10px;font-weight:600;cursor:pointer;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);transition:.15s;font-family:'Share Tech Mono',monospace}
+.filter-tab.active{background:var(--amber-dim);color:var(--amber);border-color:var(--amber-glow)}
+
+/* STOCK CTRL */
+.stock-ctrl{display:flex;align-items:center;gap:4px}
+.stock-btn{width:22px;height:22px;border-radius:4px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+
+/* ══════════════════════════════════
+   VOICE BAR — MAIN FEATURE
+   ══════════════════════════════════ */
+.voice-bar{background:var(--bg2);border:1px solid var(--amber-glow);border-radius:10px;
+  padding:14px 16px;margin-bottom:16px;position:relative;overflow:hidden}
+.voice-bar::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--amber-dim),transparent 60%);pointer-events:none}
+.voice-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative}
+.voice-btn{display:flex;align-items:center;gap:6px;padding:10px 18px;border-radius:8px;
+  background:var(--amber-dim);border:2px solid var(--amber);color:var(--amber);cursor:pointer;
+  font-weight:700;font-size:13px;font-family:'Share Tech Mono',monospace;transition:.15s;flex-shrink:0;letter-spacing:.5px}
+.voice-btn:hover{box-shadow:0 0 16px var(--amber-glow)}
+.voice-btn.listening{background:#ffb34030;animation:voicePulse 1s infinite;border-color:var(--amber)}
+@keyframes voicePulse{0%,100%{box-shadow:0 0 10px var(--amber-glow)}50%{box-shadow:0 0 28px var(--amber),0 0 50px var(--amber-dim)}}
+.lang-btn{padding:5px 10px;border-radius:6px;background:var(--bg3);border:1px solid var(--border2);
+  color:var(--text2);cursor:pointer;font-size:11px;font-family:'Share Tech Mono',monospace;flex-shrink:0;transition:.15s}
+.lang-btn:hover{border-color:var(--amber-glow);color:var(--amber)}
+.voice-wave{display:flex;align-items:center;gap:3px;height:24px;flex-shrink:0}
+.voice-wave span{display:block;width:3px;background:var(--amber);border-radius:9px;animation:waveAnim 1s ease infinite;opacity:0}
+.voice-wave.active span{opacity:1}
+.voice-wave span:nth-child(1){animation-delay:0s;height:6px}.voice-wave span:nth-child(2){animation-delay:.1s;height:14px}
+.voice-wave span:nth-child(3){animation-delay:.2s;height:22px}.voice-wave span:nth-child(4){animation-delay:.3s;height:14px}
+.voice-wave span:nth-child(5){animation-delay:.4s;height:6px}
+@keyframes waveAnim{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.voice-status{flex:1;min-width:160px;font-size:12px;color:var(--text2);font-family:'Share Tech Mono',monospace;letter-spacing:.3px}
+.voice-status b{color:var(--amber)}
+.voice-hint{font-size:10px;color:var(--text3);margin-top:8px;font-family:'Share Tech Mono',monospace;line-height:1.8}
+.voice-hint b{color:var(--cyan)}
+
+/* VOICE RESULT PANEL — product tap grid */
+#vPanel{display:none;margin-bottom:16px}
+.vpanel-inner{background:var(--bg2);border:1px solid var(--amber-glow);border-radius:10px;overflow:hidden}
+.vpanel-header{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--bg)}
+.vpanel-title{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;flex:1;color:var(--amber)}
+.vpanel-close{background:var(--red-dim);border:1px solid var(--red);color:var(--red);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:11px;font-family:'Share Tech Mono',monospace}
+.vpanel-grid{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;max-height:240px;overflow-y:auto}
+.vprod-card{padding:10px 12px;border-radius:8px;background:var(--bg3);border:2px solid var(--border2);
+  cursor:pointer;transition:.2s;flex:1;min-width:130px;max-width:200px;user-select:none}
+.vprod-card:hover{border-color:var(--amber);background:var(--amber-dim)}
+.vprod-card.selected{border-color:var(--amber);background:var(--amber-dim);box-shadow:0 0 12px var(--amber-dim)}
+.vprod-name{font-size:12px;font-weight:700;margin-bottom:4px;line-height:1.3}
+.vprod-price{font-size:11px;color:var(--amber);font-family:'Share Tech Mono',monospace}
+.vprod-stock{font-size:10px;margin-top:3px;font-family:'Share Tech Mono',monospace}
+
+/* CONFIRM BAR */
+#vConfirm{display:none;border-top:1px solid var(--border);padding:14px 16px;background:var(--bg)}
+.vconfirm-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vconfirm-info{flex:1;min-width:150px}
+.vconfirm-name{font-weight:700;font-size:13px;margin-bottom:2px}
+.vconfirm-price{font-size:11px;color:var(--amber);font-family:'Share Tech Mono',monospace}
+.qty-ctrl{display:flex;align-items:center;gap:6px}
+.qty-ctrl button{width:30px;height:30px;border-radius:6px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);cursor:pointer;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:.1s}
+.qty-ctrl button:hover{border-color:var(--amber-glow);color:var(--amber)}
+.qty-ctrl input{width:54px;text-align:center;padding:5px;font-size:14px;font-weight:700;border-radius:6px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);font-family:'Share Tech Mono',monospace}
+.sell-btn{padding:10px 22px;border-radius:8px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;cursor:pointer;font-size:14px;font-weight:700;font-family:'DM Sans',sans-serif;transition:.15s}
+.sell-btn:hover{opacity:.88;transform:translateY(-1px)}
+.add-btn{padding:10px 22px;border-radius:8px;background:linear-gradient(135deg,var(--cyan),#0099bb);color:#fff;border:none;cursor:pointer;font-size:14px;font-weight:700;font-family:'DM Sans',sans-serif;transition:.15s}
+.add-btn:hover{opacity:.88;transform:translateY(-1px)}
+.vstock-info{width:100%;margin-top:6px;font-size:11px;color:var(--text3);font-family:'Share Tech Mono',monospace}
+
+/* OVERVIEW GRID */
+.overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.alert-item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)}
+.alert-item:last-child{border-bottom:none}
+.alert-item:hover{background:var(--bg3)}
+.alert-info{flex:1;min-width:0}
+.alert-name{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alert-sub{font-size:10px;color:var(--text3);margin-top:1px;font-family:'Share Tech Mono',monospace}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:#000000b0;backdrop-filter:blur(8px);z-index:1000;display:none;align-items:flex-end;justify-content:center;padding:0 12px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border3);border-radius:14px 14px 10px 10px;width:100%;max-width:520px;animation:slideUp .25s cubic-bezier(.16,1,.3,1);max-height:92vh;overflow-y:auto;position:relative}
+.modal::before{content:'';position:absolute;top:0;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,var(--amber),transparent)}
+@keyframes slideUp{from{transform:translateY(50px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{display:flex;align-items:center;padding:16px 18px 12px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg2);z-index:2}
+.modal-title{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:15px;flex:1}
+.modal-close{width:26px;height:26px;border-radius:5px;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:.15s}
+.modal-close:hover{background:var(--red-dim);color:var(--red)}
+.modal-body{padding:16px 18px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--border);position:sticky;bottom:0;background:var(--bg2)}
+
+/* FORM */
+.form-group{margin-bottom:12px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:9px;color:var(--text3);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px;font-family:'Share Tech Mono',monospace}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:8px 11px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:.15s;appearance:none;-webkit-appearance:none}
+input:focus,select:focus{border-color:var(--amber-glow);box-shadow:0 0 0 2px var(--amber-dim)}
+select option{background:var(--bg3)}
+.sale-preview{background:var(--bg);border:1px solid var(--border3);border-radius:8px;padding:12px;margin-top:10px}
+.sale-preview-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;color:var(--text2)}
+.sale-preview-row:last-child{margin:0;font-weight:700;color:var(--text)}
+.sale-preview-row span:last-child{font-family:'Share Tech Mono',monospace}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 160px)}
+.chat-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:80%;padding:10px 13px;font-size:13px;line-height:1.6}
+.msg.ai{background:var(--bg3);border:1px solid var(--border2);align-self:flex-start;border-radius:3px 12px 12px 12px}
+.msg.user{background:var(--amber-dim);border:1px solid var(--amber-glow);align-self:flex-end;border-radius:12px 3px 12px 12px}
+.msg-sender{font-size:8px;font-weight:600;letter-spacing:1.5px;margin-bottom:3px;opacity:.5;font-family:'Share Tech Mono',monospace;text-transform:uppercase}
+.typing{display:flex;gap:4px;padding:3px}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--amber);animation:tb 1.2s infinite;box-shadow:0 0 6px var(--amber)}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes tb{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.chat-input-area{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--border);background:var(--bg2)}
+.chat-input-area input{flex:1;margin:0;min-width:0}
+.quick-questions{display:flex;flex-wrap:wrap;gap:5px;padding:7px 12px;border-top:1px solid var(--border)}
+.quick-q{padding:3px 9px;border-radius:4px;background:var(--bg3);border:1px solid var(--border2);font-size:10px;color:var(--text2);cursor:pointer;transition:.15s;font-family:'Share Tech Mono',monospace;user-select:none}
+.quick-q:hover{background:var(--amber-dim);border-color:var(--amber-glow);color:var(--amber)}
+
+/* TOAST */
+#toast-container{position:fixed;bottom:68px;right:12px;display:flex;flex-direction:column;gap:7px;z-index:9999;pointer-events:none;max-width:280px}
+.toast{background:var(--bg2);border:1px solid var(--border3);border-radius:8px;padding:10px 13px;font-size:12px;color:var(--text);box-shadow:0 8px 28px #000a;animation:toastIn .3s ease;pointer-events:all;display:flex;align-items:center;gap:8px}
+.toast.exit{animation:toastOut .3s ease forwards}
+@keyframes toastIn{from{transform:translateX(50px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes toastOut{to{transform:translateX(50px);opacity:0}}
+.toast-icon{width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;font-weight:700}
+.toast.success .toast-icon{background:var(--green-dim);color:var(--green)}
+.toast.error .toast-icon{background:var(--red-dim);color:var(--red)}
+.toast.info .toast-icon{background:var(--cyan-dim);color:var(--cyan)}
+.toast.warning .toast-icon{background:var(--amber-dim);color:var(--amber)}
+
+/* RT FEED */
+#rtFeed{position:fixed;bottom:68px;left:50%;transform:translateX(-50%);background:var(--bg2);border:1px solid var(--amber-glow);border-radius:8px;padding:8px 16px;font-size:11px;color:var(--amber);box-shadow:0 4px 18px var(--amber-dim);display:none;z-index:500;font-family:'Share Tech Mono',monospace;animation:feedIn .3s ease;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+@keyframes feedIn{from{bottom:60px;opacity:0}to{bottom:68px;opacity:1}}
+
+/* EMPTY */
+.empty-state{padding:36px 20px;text-align:center;color:var(--text3)}
+.empty-icon{font-size:34px;margin-bottom:9px;opacity:.5}
+.empty-state p{font-size:11px;font-family:'Share Tech Mono',monospace}
+
+/* MOBILE NAV */
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:58px;background:var(--bg2);border-top:1px solid var(--border2);z-index:400;justify-content:space-around;align-items:center;padding:0 4px;}
+.mob-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 8px;border-radius:8px;cursor:pointer;color:var(--text3);font-size:9px;font-weight:600;transition:.15s;border:none;background:transparent;font-family:'Share Tech Mono',monospace;letter-spacing:.5px;flex:1;user-select:none;}
+.mob-btn .ico{font-size:18px;line-height:1}
+.mob-btn.active{color:var(--amber);background:var(--amber-dim)}
+.mob-icon-wrap{position:relative}
+.mob-badge{position:absolute;top:-3px;right:-3px;width:13px;height:13px;background:var(--red);border-radius:50%;font-size:8px;color:#fff;font-weight:700;display:none;align-items:center;justify-content:center;box-shadow:0 0 6px var(--red)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  #sidebar{position:fixed;top:54px;left:0;bottom:0;transform:translateX(-100%)}
+  #sidebar.sb-open{transform:translateX(0)}
+  #toast-container{left:12px;right:12px;max-width:none;bottom:68px}
+  .mobile-nav{display:flex}
+  #content{padding:12px 12px 70px}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .overview-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .hdr-btns .btn-secondary{display:none}
+}
+@media(max-width:500px){
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .stat-value{font-size:18px}
+  .header-clock{display:none}
+  .logo-badge{display:none}
+}
+@media(min-width:769px){
+  .menu-toggle{display:none}
+  .mobile-nav{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <button class="menu-toggle" id="menuToggle">☰</button>
+  <div class="logo-badge">⚙ HARDWARE</div>
+  <div class="shop-title">SHISHIR KHAN <span>ENTERPRISE</span></div>
+  <div class="live-dot"></div>
+  <div class="header-clock" id="clock">--:--:--</div>
+  <div class="hdr-btns">
+    <button class="btn btn-secondary btn-sm" id="add-sale-btn">+ বিক্রি</button>
+    <button class="btn btn-amber btn-sm" id="add-product-btn">+ পণ্য</button>
+  </div>
+</header>
+
+<div class="body-row">
+  <div class="sb-overlay" id="sbOverlay"></div>
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sb-shop-name">SHISHIR KHAN<br><span>ENTERPRISE</span></div>
+      <div class="sb-sub">GI · UPVC · HARDWARE · AI MANAGER</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-sec-lbl">MAIN MENU</div>
+      <div class="nav-item active" data-page="overview">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        ওভারভিউ
+      </div>
+      <div class="nav-item" data-page="products">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        পণ্য তালিকা
+      </div>
+      <div class="nav-item" data-page="sales">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        বিক্রির রেকর্ড
+      </div>
+      <div class="nav-sec-lbl" style="margin-top:5px">MANAGEMENT</div>
+      <div class="nav-item" data-page="alerts">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Stock সতর্কতা
+        <span class="nav-badge" id="alert-badge">0</span>
+      </div>
+      <div class="nav-item" data-page="bulk">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        দাম আপডেট
+      </div>
+      <div class="nav-sec-lbl" style="margin-top:5px">INTELLIGENCE</div>
+      <div class="nav-item" data-page="ai">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        AI Manager
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="live-dot"></div>
+      <span class="live-text">SYSTEM ONLINE</span>
+      <div style="flex:1"></div>
+      <button class="btn btn-secondary btn-sm" id="reset-btn" style="font-size:10px;padding:3px 7px">↺ Reset</button>
+    </div>
+  </aside>
+
+  <div id="main">
+    <div id="page-title-bar">
+      <div class="page-title-text" id="page-title">ওভারভিউ</div>
+    </div>
+    <div id="content">
+
+      <!-- OVERVIEW PAGE -->
+      <div class="page active" id="page-overview">
+
+        <!-- VOICE BAR -->
+        <div class="voice-bar">
+          <div class="voice-top">
+            <button class="voice-btn" id="voice-btn">🎤 VOICE</button>
+            <button class="lang-btn" id="lang-btn" onclick="toggleLang()">🇧🇩 BN</button>
+            <div class="voice-wave" id="voice-wave"><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="voice-status" id="voice-status">🎤 চাপুন → পণ্যের ধরন বলুন → tap → বিক্রি/যোগ</div>
+          </div>
+          <div class="voice-hint">
+            🇧🇩 বলুন: <b>"সকেট"</b> · <b>"এলবো"</b> · <b>"নিপেল"</b> · <b>"বলবাভ"</b> · <b>"পাইপ"</b> · <b>"ইউনিয়ন"</b>
+            &nbsp;|&nbsp; 🇮🇳 Say: <b>"socket"</b> · <b>"elbow"</b> · <b>"pipe"</b> · <b>"valve"</b>
+          </div>
+        </div>
+
+        <!-- VOICE RESULT PANEL -->
+        <div id="vPanel">
+          <div class="vpanel-inner">
+            <div class="vpanel-header">
+              <div class="vpanel-title" id="vPanelTitle">পণ্য বেছে নিন</div>
+              <button class="vpanel-close" onclick="closeVPanel()">✕ বন্ধ</button>
+            </div>
+            <div class="vpanel-grid" id="vPanelGrid"></div>
+            <div id="vConfirm">
+              <div class="vconfirm-row">
+                <div class="vconfirm-info">
+                  <div class="vconfirm-name" id="vcName">—</div>
+                  <div class="vconfirm-price" id="vcPrice">৳০</div>
+                </div>
+                <div class="qty-ctrl">
+                  <button onclick="qtyChange(-1)">−</button>
+                  <input type="number" id="vcQty" value="1" min="1">
+                  <button onclick="qtyChange(1)">+</button>
+                </div>
+                <button class="sell-btn" onclick="doAction('sell')">💰 বিক্রি</button>
+                <button class="add-btn" onclick="doAction('add')">📦 যোগ</button>
+              </div>
+              <div class="vstock-info" id="vcStock"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-grid">
+          <div class="stat-card cyan-card">
+            <div class="stat-label">আজকের বিক্রি</div>
+            <div class="stat-value cyan-v" id="stat-sales">৳০</div>
+            <div class="stat-sub" id="stat-txn">০ TXN</div>
+            <div class="stat-bar"><div class="stat-bar-fill cyan-bar" id="bar-sales" style="width:0%"></div></div>
+          </div>
+          <div class="stat-card amber-card">
+            <div class="stat-label">আজকের লাভ</div>
+            <div class="stat-value amber-v" id="stat-profit">৳০</div>
+            <div class="stat-sub" id="stat-margin">—% MARGIN</div>
+            <div class="stat-bar"><div class="stat-bar-fill amber-bar" id="bar-profit" style="width:0%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">মোট পণ্য</div>
+            <div class="stat-value" id="stat-products">০</div>
+            <div class="stat-sub" id="stat-cats">০ CATEGORY</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">কম Stock</div>
+            <div class="stat-value" style="color:var(--red)" id="stat-alerts">০</div>
+            <div class="stat-sub">LOW STOCK ITEMS</div>
+          </div>
+        </div>
+
+        <div class="overview-grid">
+          <div class="section">
+            <div class="section-header"><div class="section-title">⚡ সর্বশেষ বিক্রি</div><button class="btn btn-secondary btn-sm" onclick="showPage('sales')">সব দেখুন</button></div>
+            <div class="table-wrap"><table><thead><tr><th>পণ্য</th><th>পরিমাণ</th><th>মোট</th><th>লাভ</th></tr></thead><tbody id="recent-sales"></tbody></table></div>
+          </div>
+          <div class="section">
+            <div class="section-header"><div class="section-title">⚠ কম Stock</div><button class="btn btn-secondary btn-sm" onclick="showPage('alerts')">সব দেখুন</button></div>
+            <div id="ov-alerts"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCTS PAGE -->
+      <div class="page" id="page-products">
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">পণ্য তালিকা</div>
+            <div class="filter-tabs" id="cat-tabs"></div>
+            <div class="search-box">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="prod-search" placeholder="পণ্য খুঁজুন...">
+            </div>
+            <button class="btn btn-amber btn-sm" id="add-product-btn2">+ পণ্য</button>
+          </div>
+          <div class="table-wrap">
+            <table><thead><tr><th>পণ্য</th><th>ক্যাটাগরি</th><th>ক্রয়</th><th>বিক্রয়</th><th>একক</th><th>Stock</th><th>Action</th></tr></thead>
+            <tbody id="products-table"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SALES PAGE -->
+      <div class="page" id="page-sales">
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">বিক্রির রেকর্ড</div>
+            <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text2)" id="sales-info"></div>
+            <button class="btn btn-amber btn-sm" id="add-sale-btn2">+ বিক্রি</button>
+          </div>
+          <div class="table-wrap">
+            <table><thead><tr><th>সময়</th><th>পণ্য</th><th>পরিমাণ</th><th>একক মূল্য</th><th>মোট</th><th>লাভ</th><th>Action</th></tr></thead>
+            <tbody id="sales-table"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALERTS PAGE -->
+      <div class="page" id="page-alerts">
+        <div class="section">
+          <div class="section-header"><div class="section-title">⚠ কম Stock পণ্য</div></div>
+          <div id="alert-list"></div>
+        </div>
+      </div>
+
+      <!-- BULK PAGE -->
+      <div class="page" id="page-bulk">
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">💰 দাম আপডেট</div>
+            <div class="search-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="bulk-search" placeholder="পণ্য খুঁজুন..."></div>
+            <button class="btn btn-amber btn-sm" id="save-bulk-btn">✓ সেভ করুন</button>
+          </div>
+          <div id="bulk-container"></div>
+        </div>
+      </div>
+
+      <!-- AI PAGE -->
+      <div class="page" id="page-ai">
+        <div class="section chat-wrap">
+          <div class="section-header"><div class="section-title">⚙ AI HARDWARE MANAGER</div><div style="font-size:9px;color:var(--text3);font-family:'Share Tech Mono',monospace">REALTIME</div></div>
+          <div class="chat-messages" id="chat-msgs"></div>
+          <div class="quick-questions">
+            <div class="quick-q" data-q="আজকে লাভ কত?">লাভ?</div>
+            <div class="quick-q" data-q="কোন পণ্য বেশি বিকিয়েছে?">top পণ্য?</div>
+            <div class="quick-q" data-q="stock কম কোথায়?">কম stock?</div>
+            <div class="quick-q" data-q="মোট বিক্রি কত?">মোট বিক্রি?</div>
+            <div class="quick-q" data-q="GI ফিটিংস এর দাম কত?">GI দাম?</div>
+            <div class="quick-q" data-q="UPVC পাইপের stock কত?">UPVC stock?</div>
+          </div>
+          <div class="chat-input-area">
+            <input type="text" id="chat-input" placeholder="প্রশ্ন করুন...">
+            <button class="btn btn-amber btn-sm" id="chat-send">SEND</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav">
+  <button class="mob-btn active" data-page="overview"><span class="ico">📊</span>Overview</button>
+  <button class="mob-btn" data-page="products"><span class="ico">🔧</span>পণ্য</button>
+  <button class="mob-btn" data-page="sales"><span class="ico">💰</span>বিক্রি</button>
+  <button class="mob-btn" data-page="alerts"><div class="mob-icon-wrap"><span class="ico">⚠️</span><div class="mob-badge" id="mob-badge"></div></div>Stock</button>
+  <button class="mob-btn" data-page="ai"><span class="ico">🤖</span>AI</button>
+</nav>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="product-modal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="prod-modal-title">নতুন পণ্য যোগ করুন</div><button class="modal-close" onclick="closeModal('product-modal')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="prod-id">
+      <div class="form-group"><label>পণ্যের নাম *</label><input type="text" id="p-name" placeholder="যেমন: ১/২ ইঞ্চি সকেট"></div>
+      <div class="form-row">
+        <div class="form-group"><label>ক্যাটাগরি *</label>
+          <select id="p-cat">
+            <option>GI ফিটিংস</option><option>UPVC পাইপ</option><option>UPVC ফিটিংস</option>
+            <option>MS ফিটিংস</option><option>SS বলবাভ</option><option>পিতল বলবাভ</option>
+            <option>HICO বলবাভ</option><option>জিআই বেন</option><option>শটপিছ</option><option>অন্যান্য</option>
+          </select>
+        </div>
+        <div class="form-group"><label>একক</label>
+          <select id="p-unit"><option>পিস</option><option>ডজন</option><option>হালি</option><option>কেজি</option><option>মিটার</option><option>ফুট</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>ক্রয় মূল্য (৳) *</label><input type="number" id="p-buy" placeholder="০" min="0"></div>
+        <div class="form-group"><label>বিক্রয় মূল্য (৳) *</label><input type="number" id="p-sell" placeholder="০" min="0"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Stock</label><input type="number" id="p-stock" placeholder="০" min="0"></div>
+        <div class="form-group"><label>সর্বনিম্ন Stock</label><input type="number" id="p-min" placeholder="১০" min="0"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('product-modal')">বাতিল</button><button class="btn btn-amber" onclick="saveProduct()">সংরক্ষণ করুন</button></div>
+  </div>
+</div>
+
+<!-- SALE MODAL -->
+<div class="modal-overlay" id="sale-modal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">বিক্রি যোগ করুন</div><button class="modal-close" onclick="closeModal('sale-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>পণ্য *</label>
+        <input type="text" id="sm-search" placeholder="পণ্যের নাম লিখুন..." oninput="smFilter()">
+        <div id="sm-list" style="max-height:180px;overflow-y:auto;margin-top:6px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;display:none"></div>
+        <input type="hidden" id="sm-pid">
+        <div id="sm-selected" style="margin-top:6px;font-size:12px;color:var(--amber);font-family:'Share Tech Mono',monospace"></div>
+      </div>
+      <div class="form-group"><label>পরিমাণ</label>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button onclick="smQtyChange(-1)" style="width:30px;height:30px;border-radius:6px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);cursor:pointer;font-size:16px;font-weight:700">−</button>
+          <span id="sm-qty-disp" style="font-family:'Share Tech Mono',monospace;font-size:16px;min-width:30px;text-align:center">1</span>
+          <button onclick="smQtyChange(1)" style="width:30px;height:30px;border-radius:6px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);cursor:pointer;font-size:16px;font-weight:700">+</button>
+          <input type="number" id="sm-qty" value="1" min="1" style="width:70px" oninput="smSyncQty(this.value)">
+        </div>
+      </div>
+      <div class="form-group"><label>গ্রাহক (ঐচ্ছিক)</label><input type="text" id="sm-customer" placeholder="গ্রাহকের নাম"></div>
+      <div class="sale-preview" id="sm-preview" style="display:none">
+        <div class="sale-preview-row"><span>একক মূল্য</span><span id="sp-price">৳০</span></div>
+        <div class="sale-preview-row"><span>পরিমাণ</span><span id="sp-qty">×০</span></div>
+        <div class="sale-preview-row"><span>লাভ</span><span id="sp-profit" style="color:var(--green)">৳০</span></div>
+        <div class="sale-preview-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)"><span>মোট</span><span id="sp-total" style="color:var(--amber);font-size:15px">৳০</span></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('sale-modal')">বাতিল</button><button class="btn btn-amber" onclick="saveSale()">বিক্রি নিশ্চিত করুন ⚡</button></div>
+  </div>
+</div>
+
+<!-- RESTOCK MODAL -->
+<div class="modal-overlay" id="restock-modal">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-header"><div class="modal-title">Stock যোগ করুন</div><button class="modal-close" onclick="closeModal('restock-modal')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="rs-pid">
+      <div class="form-group"><label>পণ্য</label><input type="text" id="rs-name" readonly style="opacity:.5"></div>
+      <div class="form-group"><label>পরিমাণ</label><input type="number" id="rs-qty" value="20" min="1"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('restock-modal')">বাতিল</button><button class="btn btn-green" onclick="saveRestock()">✓ যোগ করুন</button></div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<div id="rtFeed"></div>
+
+<script>
+'use strict';
+// ══════════════════════════════════════
+// DATA
+// ══════════════════════════════════════
+const DEMO_PRODUCTS=[
+  {id:'g01',name:'১/২" সকেট',cat:'GI ফিটিংস',unit:'পিস',buy:8,sell:12,stock:200,min:50},
+  {id:'g02',name:'১/২" নিপেল',cat:'GI ফিটিংস',unit:'পিস',buy:7,sell:10,stock:150,min:50},
+  {id:'g03',name:'১/২" এলবো',cat:'GI ফিটিংস',unit:'পিস',buy:10,sell:15,stock:120,min:50},
+  {id:'g04',name:'১/২" টি',cat:'GI ফিটিংস',unit:'পিস',buy:12,sell:18,stock:100,min:30},
+  {id:'g05',name:'১/২" ইউনিয়ন',cat:'GI ফিটিংস',unit:'পিস',buy:35,sell:50,stock:60,min:20},
+  {id:'g06',name:'৩/৪" সকেট',cat:'GI ফিটিংস',unit:'পিস',buy:12,sell:18,stock:180,min:50},
+  {id:'g07',name:'৩/৪" নিপেল',cat:'GI ফিটিংস',unit:'পিস',buy:10,sell:15,stock:140,min:50},
+  {id:'g08',name:'৩/৪" এলবো',cat:'GI ফিটিংস',unit:'পিস',buy:15,sell:22,stock:110,min:40},
+  {id:'g09',name:'৩/৪" টি',cat:'GI ফিটিংস',unit:'পিস',buy:18,sell:26,stock:90,min:30},
+  {id:'g10',name:'৩/৪" ইউনিয়ন',cat:'GI ফিটিংস',unit:'পিস',buy:45,sell:65,stock:50,min:20},
+  {id:'g11',name:'১" সকেট',cat:'GI ফিটিংস',unit:'পিস',buy:18,sell:26,stock:150,min:40},
+  {id:'g12',name:'১" নিপেল',cat:'GI ফিটিংস',unit:'পিস',buy:15,sell:22,stock:120,min:40},
+  {id:'g13',name:'১" এলবো',cat:'GI ফিটিংস',unit:'পিস',buy:22,sell:32,stock:100,min:30},
+  {id:'g14',name:'১" টি',cat:'GI ফিটিংস',unit:'পিস',buy:25,sell:36,stock:80,min:30},
+  {id:'g15',name:'১" ইউনিয়ন',cat:'GI ফিটিংস',unit:'পিস',buy:55,sell:80,stock:45,min:15},
+  {id:'g16',name:'৩/৮" সকেট',cat:'GI ফিটিংস',unit:'পিস',buy:6,sell:9,stock:200,min:60},
+  {id:'g17',name:'৩/৮" নিপেল',cat:'GI ফিটিংস',unit:'পিস',buy:5,sell:8,stock:160,min:60},
+  {id:'g18',name:'৩/৮" এলবো',cat:'GI ফিটিংস',unit:'পিস',buy:8,sell:12,stock:130,min:50},
+  {id:'g19',name:'৩/৮" টি',cat:'GI ফিটিংস',unit:'পিস',buy:10,sell:15,stock:100,min:40},
+  {id:'g20',name:'৩/৮" ইউনিয়ন',cat:'GI ফিটিংস',unit:'পিস',buy:28,sell:40,stock:70,min:20},
+  {id:'g21',name:'১ ১/২" সকেট',cat:'GI ফিটিংস',unit:'পিস',buy:35,sell:50,stock:80,min:20},
+  {id:'g22',name:'১ ১/২" এলবো',cat:'GI ফিটিংস',unit:'পিস',buy:45,sell:65,stock:60,min:20},
+  {id:'g23',name:'১ ১/২" টি',cat:'GI ফিটিংস',unit:'পিস',buy:55,sell:78,stock:50,min:15},
+  {id:'g24',name:'২" সকেট',cat:'GI ফিটিংস',unit:'পিস',buy:55,sell:80,stock:70,min:20},
+  {id:'g25',name:'২" এলবো',cat:'GI ফিটিংস',unit:'পিস',buy:70,sell:100,stock:50,min:15},
+  {id:'g26',name:'২" টি',cat:'GI ফিটিংস',unit:'পিস',buy:85,sell:120,stock:40,min:15},
+  {id:'g27',name:'৩" সকেট',cat:'GI ফিটিংস',unit:'পিস',buy:120,sell:170,stock:30,min:10},
+  {id:'g28',name:'৩" এলবো',cat:'GI ফিটিংস',unit:'পিস',buy:150,sell:220,stock:20,min:8},
+  {id:'m01',name:'৩/৮" MS সকেট',cat:'MS ফিটিংস',unit:'পিস',buy:8,sell:12,stock:120,min:40},
+  {id:'m02',name:'৩/৮" MS নিপেল',cat:'MS ফিটিংস',unit:'পিস',buy:7,sell:10,stock:100,min:35},
+  {id:'m03',name:'৩/৮" MS এলবো',cat:'MS ফিটিংস',unit:'পিস',buy:10,sell:15,stock:90,min:30},
+  {id:'m04',name:'৩/৮" MS টি',cat:'MS ফিটিংস',unit:'পিস',buy:12,sell:18,stock:80,min:25},
+  {id:'s01',name:'১/২" SS বলবাভ',cat:'SS বলবাভ',unit:'পিস',buy:55,sell:80,stock:50,min:15},
+  {id:'s02',name:'৩/৪" SS বলবাভ',cat:'SS বলবাভ',unit:'পিস',buy:85,sell:120,stock:40,min:12},
+  {id:'s03',name:'১" SS বলবাভ',cat:'SS বলবাভ',unit:'পিস',buy:130,sell:185,stock:30,min:10},
+  {id:'s04',name:'১ ১/২" SS বলবাভ',cat:'SS বলবাভ',unit:'পিস',buy:200,sell:280,stock:20,min:8},
+  {id:'s05',name:'২" SS বলবাভ',cat:'SS বলবাভ',unit:'পিস',buy:300,sell:420,stock:15,min:5},
+  {id:'b01',name:'১/২" পিতল বলবাভ',cat:'পিতল বলবাভ',unit:'পিস',buy:70,sell:100,stock:40,min:12},
+  {id:'b02',name:'৩/৪" পিতল বলবাভ',cat:'পিতল বলবাভ',unit:'পিস',buy:110,sell:155,stock:30,min:10},
+  {id:'b03',name:'১" পিতল বলবাভ',cat:'পিতল বলবাভ',unit:'পিস',buy:160,sell:230,stock:20,min:8},
+  {id:'b04',name:'২" পিতল বলবাভ',cat:'পিতল বলবাভ',unit:'পিস',buy:380,sell:530,stock:12,min:5},
+  {id:'h01',name:'১/২" HICO বলবাভ',cat:'HICO বলবাভ',unit:'পিস',buy:45,sell:65,stock:60,min:20},
+  {id:'h02',name:'৩/৪" HICO বলবাভ',cat:'HICO বলবাভ',unit:'পিস',buy:70,sell:100,stock:45,min:15},
+  {id:'h03',name:'১" HICO বলবাভ',cat:'HICO বলবাভ',unit:'পিস',buy:110,sell:155,stock:35,min:12},
+  {id:'h04',name:'২" HICO বলবাভ',cat:'HICO বলবাভ',unit:'পিস',buy:220,sell:310,stock:20,min:8},
+  {id:'u01',name:'3" UPVC পাইপ ২.৭',cat:'UPVC পাইপ',unit:'পিস',buy:280,sell:390,stock:20,min:8},
+  {id:'u02',name:'3" UPVC পাইপ ৩.০',cat:'UPVC পাইপ',unit:'পিস',buy:320,sell:450,stock:18,min:6},
+  {id:'u03',name:'4" UPVC পাইপ ২.৭',cat:'UPVC পাইপ',unit:'পিস',buy:400,sell:560,stock:15,min:5},
+  {id:'u04',name:'4" UPVC পাইপ ৩.০',cat:'UPVC পাইপ',unit:'পিস',buy:450,sell:630,stock:12,min:5},
+  {id:'u05',name:'6" UPVC পাইপ ২.৭',cat:'UPVC পাইপ',unit:'পিস',buy:680,sell:950,stock:10,min:4},
+  {id:'u06',name:'6" UPVC পাইপ ৩.০',cat:'UPVC পাইপ',unit:'পিস',buy:780,sell:1090,stock:8,min:4},
+  {id:'u07',name:'8" UPVC পাইপ ২.৭',cat:'UPVC পাইপ',unit:'পিস',buy:1100,sell:1540,stock:6,min:3},
+  {id:'f01',name:'3" বেক ডোর টি',cat:'UPVC ফিটিংস',unit:'পিস',buy:120,sell:170,stock:30,min:10},
+  {id:'f02',name:'3" বেক ডোর বেন',cat:'UPVC ফিটিংস',unit:'পিস',buy:100,sell:140,stock:35,min:10},
+  {id:'f03',name:'4" পেন বেন',cat:'UPVC ফিটিংস',unit:'পিস',buy:150,sell:210,stock:25,min:8},
+  {id:'f04',name:'4" সাইড ডোর বেন',cat:'UPVC ফিটিংস',unit:'পিস',buy:180,sell:250,stock:20,min:8},
+  {id:'f05',name:'4" বেক ডোর টি',cat:'UPVC ফিটিংস',unit:'পিস',buy:200,sell:280,stock:18,min:6},
+  {id:'f06',name:'4" অফসেট',cat:'UPVC ফিটিংস',unit:'পিস',buy:220,sell:310,stock:15,min:5},
+  {id:'f07',name:'4" লং ট্র্যাপ',cat:'UPVC ফিটিংস',unit:'পিস',buy:350,sell:490,stock:12,min:5},
+  {id:'f08',name:'4" কাউয়াল',cat:'UPVC ফিটিংস',unit:'পিস',buy:160,sell:225,stock:20,min:8},
+  {id:'f09',name:'4" সকেট',cat:'UPVC ফিটিংস',unit:'পিস',buy:130,sell:185,stock:25,min:8},
+  {id:'f10',name:'6" বেক ডোর বেন',cat:'UPVC ফিটিংস',unit:'পিস',buy:320,sell:450,stock:10,min:4},
+  {id:'f11',name:'6" বেক ডোর টি',cat:'UPVC ফিটিংস',unit:'পিস',buy:380,sell:530,stock:8,min:3},
+  {id:'f12',name:'6" সকেট',cat:'UPVC ফিটিংস',unit:'পিস',buy:300,sell:420,stock:10,min:4},
+];
+
+const DEMO_SALES=[
+  {id:'sl1',pid:'g01',name:'১/২" সকেট',cat:'GI ফিটিংস',qty:20,sell:12,buy:8,date:td(),time:'09:30',customer:'করিম মিয়া'},
+  {id:'sl2',pid:'g06',name:'৩/৪" সকেট',cat:'GI ফিটিংস',qty:15,sell:18,buy:12,date:td(),time:'10:15',customer:'রহিম সাহেব'},
+  {id:'sl3',pid:'u01',name:'3" UPVC পাইপ ২.৭',cat:'UPVC পাইপ',qty:5,sell:390,buy:280,date:td(),time:'11:00',customer:''},
+  {id:'sl4',pid:'s01',name:'১/২" SS বলবাভ',cat:'SS বলবাভ',qty:8,sell:80,buy:55,date:td(),time:'13:45',customer:'আব্দুল্লাহ'},
+];
+
+function td(){return new Date().toISOString().split('T')[0]}
+function gid(){return '_'+Math.random().toString(36).substr(2,9)}
+
+// LOAD — always start fresh if no data or corrupted
+let P,S;
+try {
+  P=JSON.parse(localStorage.getItem('hw2_p')||'null');
+  S=JSON.parse(localStorage.getItem('hw2_s')||'null');
+  if(!Array.isArray(P)||P.length===0) P=null;
+  if(!Array.isArray(S)) S=null;
+} catch(e){ P=null;S=null; }
+let products = P || JSON.parse(JSON.stringify(DEMO_PRODUCTS));
+let sales    = S || JSON.parse(JSON.stringify(DEMO_SALES));
+
+function sv(){
+  localStorage.setItem('hw2_p',JSON.stringify(products));
+  localStorage.setItem('hw2_s',JSON.stringify(sales));
+}
+
+// ── CLOCK ──
+setInterval(()=>{
+  const n=new Date();
+  document.getElementById('clock').textContent=
+    String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0');
+},1000);
+
+// ── SIDEBAR ──
+const SB=document.getElementById('sidebar'),OV=document.getElementById('sbOverlay');
+document.getElementById('menuToggle').addEventListener('click',()=>SB.classList.contains('sb-open')?closeSB():openSB());
+OV.addEventListener('click',closeSB);
+function openSB(){SB.classList.add('sb-open');OV.classList.add('open')}
+function closeSB(){SB.classList.remove('sb-open');OV.classList.remove('open')}
+
+// ── NAV ──
+const TITLES={overview:'ওভারভিউ',products:'পণ্য তালিকা',sales:'বিক্রির রেকর্ড',alerts:'Stock সতর্কতা',bulk:'দাম আপডেট',ai:'AI Hardware Manager'};
+function showPage(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('[data-page]').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+n).classList.add('active');
+  document.querySelectorAll('[data-page="'+n+'"]').forEach(el=>el.classList.add('active'));
+  document.getElementById('page-title').textContent=TITLES[n]||n;
+  closeSB();
+  if(n==='overview')renderOverview();
+  else if(n==='products')renderProducts();
+  else if(n==='sales')renderSales();
+  else if(n==='alerts')renderAlerts();
+  else if(n==='bulk')renderBulk();
+  else if(n==='ai')initChat();
+}
+document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>showPage(el.dataset.page)));
+function curPage(){const a=document.querySelector('.nav-item.active');return a?a.dataset.page:'overview'}
+
+// ── STATS ──
+function stats(){
+  const t=td(),ts=sales.filter(s=>s.date===t);
+  const sal=ts.reduce((a,s)=>a+s.sell*s.qty,0);
+  const pro=ts.reduce((a,s)=>a+(s.sell-s.buy)*s.qty,0);
+  const mar=sal>0?Math.round(pro/sal*100):0;
+  const low=products.filter(p=>p.stock<=p.min).length;
+  const cats=new Set(products.map(p=>p.cat)).size;
+  return{sal,pro,mar,cnt:ts.length,low,cats,total:products.length};
+}
+function updateStats(){
+  const s=stats();
+  document.getElementById('stat-sales').textContent='৳'+s.sal.toLocaleString();
+  document.getElementById('stat-profit').textContent='৳'+s.pro.toLocaleString();
+  document.getElementById('stat-txn').textContent=s.cnt+' TXN';
+  document.getElementById('stat-margin').textContent=s.mar+'% MARGIN';
+  document.getElementById('stat-products').textContent=s.total;
+  document.getElementById('stat-cats').textContent=s.cats+' CATEGORY';
+  document.getElementById('stat-alerts').textContent=s.low;
+  document.getElementById('bar-sales').style.width=Math.min(100,s.sal/100000*100)+'%';
+  document.getElementById('bar-profit').style.width=s.mar+'%';
+  const ab=document.getElementById('alert-badge');ab.textContent=s.low;ab.style.display=s.low>0?'':'none';
+  const mb=document.getElementById('mob-badge');if(mb){mb.textContent=s.low;mb.style.display=s.low>0?'flex':'none';}
+}
+
+// ── OVERVIEW ──
+function renderOverview(){
+  updateStats();
+  const tb=document.getElementById('recent-sales');
+  const rec=[...sales].reverse().slice(0,6);
+  if(!rec.length){tb.innerHTML='<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">📊</div><p>NO TRANSACTIONS YET</p></div></td></tr>';return;}
+  tb.innerHTML=rec.map(s=>`<tr><td><div style="font-weight:600;font-size:12px">${s.name}</div><div style="font-size:10px;color:var(--text3)">${s.cat}</div></td><td style="font-family:'Share Tech Mono',monospace">${s.qty}</td><td style="font-family:'Share Tech Mono',monospace;color:var(--cyan)">৳${(s.sell*s.qty).toLocaleString()}</td><td style="font-family:'Share Tech Mono',monospace;color:var(--green)">৳${((s.sell-s.buy)*s.qty).toLocaleString()}</td></tr>`).join('');
+  const low=products.filter(p=>p.stock<=p.min).slice(0,5);
+  const al=document.getElementById('ov-alerts');
+  if(!low.length){al.innerHTML='<div class="empty-state"><div class="empty-icon">✅</div><p>ALL STOCK NORMAL</p></div>';return;}
+  al.innerHTML=low.map(p=>`<div class="alert-item"><div style="width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 6px var(--red);flex-shrink:0"></div><div class="alert-info"><div class="alert-name">${p.name}</div><div class="alert-sub">${p.cat} · ${p.stock}/${p.min}</div></div><span class="stock-pill ${p.stock===0?'out':'low'}">${p.stock===0?'EMPTY':p.stock+' '+p.unit}</span></div>`).join('');
+}
+
+// ── PRODUCTS ──
+let pFilter='',catFilter='ALL';
+function renderProducts(){
+  const cats=['ALL',...new Set(products.map(p=>p.cat))];
+  const ct=document.getElementById('cat-tabs');
+  ct.innerHTML=cats.map(c=>`<div class="filter-tab${c===catFilter?' active':''}" data-cat="${c}">${c}</div>`).join('');
+  ct.querySelectorAll('.filter-tab').forEach(t=>t.addEventListener('click',()=>{catFilter=t.dataset.cat;renderProducts();}));
+  const q=pFilter.toLowerCase();
+  const f=products.filter(p=>(!q||p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q))&&(catFilter==='ALL'||p.cat===catFilter));
+  const tb=document.getElementById('products-table');
+  if(!f.length){tb.innerHTML='<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🔧</div><p>NO PRODUCTS</p></div></td></tr>';return;}
+  tb.innerHTML=f.map(p=>{
+    const sc=p.stock===0?'out':p.stock<=p.min?'low':'ok';
+    return`<tr><td style="font-weight:500;font-size:12px">${p.name}</td><td><span class="cat-pill" style="font-size:9px">${p.cat}</span></td><td style="font-family:'Share Tech Mono',monospace;color:var(--text2);font-size:11px">৳${p.buy}</td><td style="font-family:'Share Tech Mono',monospace;color:var(--amber);font-size:11px">৳${p.sell}</td><td style="font-size:11px;color:var(--text3)">${p.unit}</td><td><div class="stock-ctrl"><button class="stock-btn" onclick="chStock('${p.id}',-1)">−</button><span class="stock-pill ${sc}" style="min-width:52px;justify-content:center">${p.stock===0?'EMPTY':p.stock+' '+p.unit}</span><button class="stock-btn" onclick="chStock('${p.id}',1)">+</button></div></td><td><div style="display:flex;gap:4px"><button class="btn-icon" onclick="editProd('${p.id}')">✏</button><button class="btn-icon" onclick="openRS('${p.id}')" style="color:var(--green)">+</button><button class="btn-icon" onclick="delProd('${p.id}')" style="color:var(--red)">🗑</button></div></td></tr>`;
+  }).join('');
+}
+document.getElementById('prod-search').addEventListener('input',function(){pFilter=this.value;renderProducts();});
+function chStock(id,d){const p=products.find(x=>x.id===id);if(!p)return;p.stock=Math.max(0,p.stock+d);sv();renderProducts();updateStats();toast(p.name+': '+(d>0?'+':'')+d+' '+p.unit,'info');}
+
+// PRODUCT MODAL
+function openAddProd(){
+  document.getElementById('prod-modal-title').textContent='নতুন পণ্য যোগ করুন';
+  ['prod-id','p-name','p-buy','p-sell'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('p-stock').value='0';document.getElementById('p-min').value='10';
+  document.getElementById('p-cat').value='GI ফিটিংস';document.getElementById('p-unit').value='পিস';
+  openModal('product-modal');
+}
+function editProd(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  document.getElementById('prod-modal-title').textContent='পণ্য সম্পাদনা';
+  document.getElementById('prod-id').value=p.id;document.getElementById('p-name').value=p.name;
+  document.getElementById('p-cat').value=p.cat;document.getElementById('p-unit').value=p.unit;
+  document.getElementById('p-buy').value=p.buy;document.getElementById('p-sell').value=p.sell;
+  document.getElementById('p-stock').value=p.stock;document.getElementById('p-min').value=p.min;
+  openModal('product-modal');
+}
+function saveProduct(){
+  const id=document.getElementById('prod-id').value;
+  const name=document.getElementById('p-name').value.trim();
+  const sell=parseFloat(document.getElementById('p-sell').value)||0;
+  if(!name){toast('পণ্যের নাম দিন','error');return;}
+  if(!sell){toast('বিক্রয় মূল্য দিন','error');return;}
+  const d={name,cat:document.getElementById('p-cat').value,unit:document.getElementById('p-unit').value,buy:parseFloat(document.getElementById('p-buy').value)||0,sell,stock:parseInt(document.getElementById('p-stock').value)||0,min:parseInt(document.getElementById('p-min').value)||10};
+  if(id){const i=products.findIndex(x=>x.id===id);products[i]={...products[i],...d};}
+  else products.push({id:gid(),...d});
+  sv();closeModal('product-modal');renderProducts();updateStats();toast(name+(id?' আপডেট':' যোগ')+" হয়েছে",'success');
+}
+function delProd(id){
+  const p=products.find(x=>x.id===id);if(!p||!confirm('"'+p.name+'" মুছবেন?'))return;
+  products=products.filter(x=>x.id!==id);sv();renderProducts();updateStats();toast(p.name+' মুছে ফেলা হয়েছে','warning');
+}
+
+// ── SALES ──
+let smQty=1,smPid=null;
+function renderSales(){
+  const t=td(),ts=sales.filter(s=>s.date===t);
+  document.getElementById('sales-info').textContent='TODAY: ৳'+ts.reduce((a,s)=>a+s.sell*s.qty,0).toLocaleString()+' · '+ts.length+' TXN';
+  const tb=document.getElementById('sales-table');
+  if(!sales.length){tb.innerHTML='<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📊</div><p>NO SALES YET</p></div></td></tr>';return;}
+  tb.innerHTML=[...sales].reverse().map(s=>`<tr><td style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3)">${s.date}<br>${s.time}</td><td><div style="font-weight:600;font-size:12px">${s.name}</div>${s.customer?`<div style="font-size:10px;color:var(--text3)">${s.customer}</div>`:''}</td><td style="font-family:'Share Tech Mono',monospace">${s.qty}</td><td style="font-family:'Share Tech Mono',monospace">৳${s.sell}</td><td style="font-family:'Share Tech Mono',monospace;color:var(--cyan)">৳${(s.sell*s.qty).toLocaleString()}</td><td style="font-family:'Share Tech Mono',monospace;color:var(--green)">৳${((s.sell-s.buy)*s.qty).toLocaleString()}</td><td><button class="btn-icon" onclick="delSale('${s.id}')" style="color:var(--red)">🗑</button></td></tr>`).join('');
+}
+function openSaleModal(){
+  smQty=1;smPid=null;
+  document.getElementById('sm-qty-disp').textContent='1';document.getElementById('sm-qty').value=1;
+  document.getElementById('sm-customer').value='';document.getElementById('sm-search').value='';
+  document.getElementById('sm-selected').textContent='';document.getElementById('sm-pid').value='';
+  document.getElementById('sm-preview').style.display='none';document.getElementById('sm-list').style.display='none';
+  openModal('sale-modal');setTimeout(()=>document.getElementById('sm-search').focus(),200);
+}
+function smFilter(){
+  const q=document.getElementById('sm-search').value.toLowerCase().trim();
+  const list=document.getElementById('sm-list');
+  if(!q){list.style.display='none';return;}
+  const f=products.filter(p=>p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)).slice(0,8);
+  if(!f.length){list.style.display='none';return;}
+  list.style.display='block';
+  list.innerHTML=f.map(p=>`<div onclick="smSelect('${p.id}')" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--border);font-size:12px" onmouseover="this.style.background='var(--bg4)'" onmouseout="this.style.background=''"><span style="font-weight:600">${p.name}</span><span style="color:var(--text3);margin-left:6px;font-size:10px">${p.cat}</span><span style="float:right;color:var(--amber);font-family:'Share Tech Mono',monospace">৳${p.sell}·${p.stock}${p.unit}</span></div>`).join('');
+}
+function smSelect(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  smPid=id;document.getElementById('sm-pid').value=id;document.getElementById('sm-search').value=p.name;
+  document.getElementById('sm-list').style.display='none';
+  document.getElementById('sm-selected').textContent='✓ '+p.name+' — ৳'+p.sell+'/'+p.unit+' | stock: '+p.stock;
+  smPreview();
+}
+function smPreview(){
+  const p=products.find(x=>x.id===smPid);
+  if(!p){document.getElementById('sm-preview').style.display='none';return;}
+  document.getElementById('sm-preview').style.display='block';
+  document.getElementById('sp-price').textContent='৳'+p.sell;
+  document.getElementById('sp-qty').textContent='×'+smQty;
+  document.getElementById('sp-total').textContent='৳'+(p.sell*smQty).toLocaleString();
+  document.getElementById('sp-profit').textContent='৳'+((p.sell-p.buy)*smQty).toLocaleString();
+}
+function smQtyChange(d){smQty=Math.max(1,smQty+d);document.getElementById('sm-qty-disp').textContent=smQty;document.getElementById('sm-qty').value=smQty;smPreview();}
+function smSyncQty(v){smQty=Math.max(1,parseInt(v)||1);document.getElementById('sm-qty-disp').textContent=smQty;smPreview();}
+function saveSale(){
+  const p=products.find(x=>x.id===smPid);
+  if(!p){toast('পণ্য নির্বাচন করুন','error');return;}
+  if(p.stock<smQty){toast('Stock কম! মাত্র '+p.stock+' '+p.unit,'error');return;}
+  const n=new Date();
+  sales.push({id:gid(),pid:p.id,name:p.name,cat:p.cat,qty:smQty,sell:p.sell,buy:p.buy,date:td(),time:String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),customer:document.getElementById('sm-customer').value.trim()});
+  p.stock-=smQty;sv();closeModal('sale-modal');updateStats();
+  const pg=curPage();if(pg==='overview')renderOverview();else if(pg==='sales')renderSales();else if(pg==='products')renderProducts();
+  rtFeed('⚡ '+p.name+' × '+smQty+' বিক্রি → ৳'+(p.sell*smQty).toLocaleString());
+  toast(p.name+' × '+smQty+' বিক্রি হয়েছে!','success');
+}
+function delSale(id){
+  const s=sales.find(x=>x.id===id);if(!s||!confirm('এই বিক্রি মুছবেন? Stock ফেরত আসবে।'))return;
+  const p=products.find(x=>x.id===s.pid);if(p)p.stock+=s.qty;
+  sales=sales.filter(x=>x.id!==id);sv();renderSales();updateStats();toast('বিক্রি মুছে ফেলা হয়েছে','warning');
+}
+
+// ── ALERTS ──
+function renderAlerts(){
+  const low=products.filter(p=>p.stock<=p.min);
+  const d=document.getElementById('alert-list');
+  if(!low.length){d.innerHTML='<div class="empty-state"><div class="empty-icon">✅</div><p>ALL STOCK NORMAL</p></div>';return;}
+  d.innerHTML=low.map(p=>`<div class="alert-item"><div style="width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 6px var(--red);flex-shrink:0"></div><div class="alert-info"><div class="alert-name">${p.name}</div><div class="alert-sub">${p.cat} · MIN: ${p.min} ${p.unit}</div></div><span class="stock-pill ${p.stock===0?'out':'low'}">${p.stock===0?'EMPTY':p.stock+' '+p.unit}</span><button class="btn btn-green btn-sm" onclick="openRS('${p.id}')">+ RESTOCK</button></div>`).join('');
+}
+
+// ── RESTOCK ──
+function openRS(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  document.getElementById('rs-pid').value=id;document.getElementById('rs-name').value=p.name;document.getElementById('rs-qty').value=20;openModal('restock-modal');
+}
+function saveRestock(){
+  const id=document.getElementById('rs-pid').value;const qty=parseInt(document.getElementById('rs-qty').value)||0;
+  if(qty<=0){toast('পরিমাণ দিন','error');return;}
+  const p=products.find(x=>x.id===id);if(!p)return;
+  p.stock+=qty;sv();closeModal('restock-modal');renderAlerts();renderProducts();updateStats();toast(p.name+': +'+qty+' '+p.unit+' stock যোগ','success');
+}
+
+// ── BULK ──
+let bFilter='';
+function renderBulk(){
+  const q=bFilter.toLowerCase();
+  const f=products.filter(p=>!q||p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q));
+  const c=document.getElementById('bulk-container');
+  if(!f.length){c.innerHTML='<div class="empty-state"><div class="empty-icon">🔧</div><p>কোনো পণ্য নেই</p></div>';return;}
+  c.innerHTML='<div class="table-wrap"><table style="min-width:400px"><thead><tr><th>পণ্য</th><th>ক্যাটাগরি</th><th>ক্রয় (৳)</th><th>বিক্রয় (৳)</th></tr></thead><tbody>'+
+    f.map(p=>`<tr><td style="font-size:12px;font-weight:500">${p.name}</td><td><span class="cat-pill" style="font-size:9px">${p.cat}</span></td><td><input type="number" id="bb-${p.id}" value="${p.buy}" style="width:80px;padding:5px 8px;font-size:12px"></td><td><input type="number" id="bs-${p.id}" value="${p.sell}" style="width:80px;padding:5px 8px;font-size:12px"></td></tr>`).join('')+
+    '</tbody></table></div>';
+}
+document.getElementById('bulk-search').addEventListener('input',function(){bFilter=this.value;renderBulk();});
+document.getElementById('save-bulk-btn').addEventListener('click',()=>{
+  let n=0;
+  products.forEach(p=>{
+    const b=document.getElementById('bb-'+p.id),s=document.getElementById('bs-'+p.id);
+    if(b&&s){const nb=parseFloat(b.value)||p.buy,ns=parseFloat(s.value)||p.sell;if(nb!==p.buy||ns!==p.sell){p.buy=nb;p.sell=ns;n++;}}
+  });
+  sv();toast(n+' টি পণ্যের দাম আপডেট হয়েছে','success');
+});
+
+// ══════════════════════════════════════
+// VOICE ENGINE — SMART BILINGUAL
+// ══════════════════════════════════════
+let recognition=null,isListening=false,voiceLang='bn-BD',langEN=false;
+let vcProd=null;
+
+// Keywords → product type/category search query
+const KW=[
+  {k:['সকেট','socket','sokhet','সকেট','শকেট'],q:'সকেট'},
+  {k:['এলবো','elbow','elbo','এলবো'],q:'এলবো'},
+  {k:['নিপেল','nipple','nipel','niple','নিপেল'],q:'নিপেল'},
+  {k:['ইউনিয়ন','union','ইউনিয়ন'],q:'ইউনিয়ন'},
+  {k:['বলবাভ','বলভাব','ball valve','bolbhab','valve','বলবাব'],q:'বলবাভ'},
+  {k:['পাইপ','pipe','পাইপ'],q:'পাইপ'},
+  {k:['শটপিছ','শটপিস','shot piece','shotpice','short'],q:'শটপিছ'},
+  {k:['ট্র্যাপ','trap','ট্রেপ'],q:'ট্র্যাপ'},
+  {k:['কাউয়াল','cowl','কাওয়াল'],q:'কাউয়াল'},
+  {k:['বেন','ben','bend','বেন'],q:'বেন'},
+  {k:['ইউপিভিসি','upvc','pvc','পিভিসি'],q:'UPVC',cat:true},
+  {k:['জিআই','gi fitting','gi','gee eye','জি আই'],q:'GI',cat:true},
+  {k:['এসএস','ss','stainless','এস এস'],q:'SS',cat:true},
+  {k:['পিতল','brass','pitol'],q:'পিতল',cat:true},
+  {k:['হিকো','hico','হাইকো','হিকো'],q:'HICO',cat:true},
+  {k:['এমএস','ms fitting','এম এস'],q:'MS',cat:true},
+  {k:['টি','tee'],q:'টি'},
+  {k:['অফসেট','offset'],q:'অফসেট'},
+  {k:['রেডিউসার','reducer'],q:'রেডিউসার'},
+  {k:['বুশ','bush'],q:'বুশ'},
+];
+
+function findKW(text){
+  const t=text.toLowerCase();
+  for(const km of KW){
+    if(km.k.some(k=>t.includes(k))) return km;
+  }
+  return null;
+}
+
+function showVPanel(query,isCat){
+  const f=isCat
+    ? products.filter(p=>p.cat.toLowerCase().includes(query.toLowerCase()))
+    : products.filter(p=>p.name.toLowerCase().includes(query.toLowerCase())||p.cat.toLowerCase().includes(query.toLowerCase()));
+  if(!f.length){
+    vStatus('❓ <b>"'+query+'"</b> — কোনো পণ্য পাওয়া যায়নি। অন্য keyword চেষ্টা করুন।');
+    toast('"'+query+'" — পাওয়া যায়নি','warning');
+    return;
+  }
+  document.getElementById('vPanelTitle').innerHTML='🔍 <b>"'+query+'"</b> — '+f.length+'টি পণ্য। সঠিকটা tap করুন:';
+  document.getElementById('vConfirm').style.display='none';
+  vcProd=null;
+  const grid=document.getElementById('vPanelGrid');
+  grid.innerHTML=f.map(p=>{
+    const sc=p.stock===0?'var(--red)':p.stock<=p.min?'var(--amber)':'var(--green)';
+    return`<div class="vprod-card" id="vp-${p.id}" onclick="vcSelect('${p.id}')">
+      <div class="vprod-name">${p.name}</div>
+      <div class="vprod-price">৳${p.sell}/${p.unit}</div>
+      <div class="vprod-stock" style="color:${sc}">Stock: ${p.stock===0?'EMPTY':p.stock+' '+p.unit}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('vPanel').style.display='block';
+  document.getElementById('vPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+  vStatus('✓ '+f.length+'টি পণ্য দেখাচ্ছে — <b>tap করুন</b> সঠিকটায়');
+}
+
+function vcSelect(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  vcProd=p;
+  document.querySelectorAll('.vprod-card').forEach(el=>{el.classList.remove('selected');});
+  const el=document.getElementById('vp-'+id);if(el)el.classList.add('selected');
+  document.getElementById('vcName').textContent=p.name;
+  document.getElementById('vcPrice').textContent='৳'+p.sell+'/'+p.unit+' · ক্রয়: ৳'+p.buy;
+  document.getElementById('vcStock').textContent='বর্তমান stock: '+p.stock+' '+p.unit+(p.stock<=p.min?' ⚠ কম':'');
+  document.getElementById('vcQty').value=1;
+  const vc=document.getElementById('vConfirm');vc.style.display='block';
+  vc.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function qtyChange(d){
+  const inp=document.getElementById('vcQty');
+  inp.value=Math.max(1,(parseInt(inp.value)||1)+d);
+}
+
+function doAction(action){
+  if(!vcProd){toast('পণ্য বেছে নিন','warning');return;}
+  const qty=parseInt(document.getElementById('vcQty').value)||1;
+  const p=vcProd;
+  if(action==='sell'){
+    if(p.stock<qty){toast('Stock কম! মাত্র '+p.stock+' '+p.unit,'error');document.getElementById('vcStock').textContent='⚠ Stock কম! মাত্র '+p.stock+' '+p.unit;document.getElementById('vcStock').style.color='var(--red)';return;}
+    const n=new Date();
+    sales.push({id:gid(),pid:p.id,name:p.name,cat:p.cat,qty,sell:p.sell,buy:p.buy,date:td(),time:String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),customer:''});
+    p.stock-=qty;sv();updateStats();
+    closeVPanel();renderOverview();
+    const tot=p.sell*qty,pro=(p.sell-p.buy)*qty;
+    rtFeed('✅ '+p.name+' × '+qty+' বিক্রি → ৳'+tot.toLocaleString());
+    vStatus('✅ <b>বিক্রি সম্পন্ন!</b> '+p.name+' × '+qty+' = <b style="color:var(--amber)">৳'+tot.toLocaleString()+'</b> · লাভ: <span style="color:var(--green)">৳'+pro.toLocaleString()+'</span>');
+    toast('✓ '+p.name+' × '+qty+' বিক্রি হয়েছে','success');
+  } else {
+    p.stock+=qty;sv();updateStats();
+    closeVPanel();renderOverview();
+    rtFeed('📦 '+p.name+' +'+qty+' stock যোগ হয়েছে');
+    vStatus('✅ <b>Stock যোগ!</b> '+p.name+' +'+qty+' → মোট: <b style="color:var(--cyan)">'+p.stock+' '+p.unit+'</b>');
+    toast('✓ '+p.name+' +'+qty+' stock যোগ','success');
+  }
+}
+
+function closeVPanel(){
+  document.getElementById('vPanel').style.display='none';
+  vcProd=null;
+}
+
+// VOICE
+function buildRec(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return null;
+  const r=new SR();
+  r.lang=voiceLang;r.continuous=false;r.interimResults=false;r.maxAlternatives=5;
+  r.onresult=e=>{
+    const alts=Array.from(e.results[0]).map(a=>a.transcript);
+    console.log('Voice alts:',alts);
+    stopVoice();
+    let matched=null;
+    for(const txt of alts){
+      matched=findKW(txt);
+      if(matched)break;
+    }
+    const heard=alts[0];
+    vStatus('শুনেছি: <b>"'+heard+'"</b>');
+    if(matched){
+      showVPanel(matched.q,!!matched.cat);
+    } else {
+      // raw search fallback
+      const f=products.filter(p=>p.name.toLowerCase().includes(heard.toLowerCase())||p.cat.toLowerCase().includes(heard.toLowerCase()));
+      if(f.length){showVPanel(heard,false);}
+      else{
+        vStatus('❓ বোঝা যায়নি। বলুন: <b>"সকেট"</b> · <b>"এলবো"</b> · <b>"নিপেল"</b> · <b>"বলবাভ"</b> · <b>"পাইপ"</b>');
+        toast('আবার চেষ্টা করুন — keyword বলুন','warning');
+      }
+    }
+  };
+  r.onerror=e=>{
+    stopVoice();
+    if(e.error==='not-allowed'||e.error==='permission-denied'){
+      const mob=/Android|iPhone/i.test(navigator.userAgent);
+      vStatus('🚫 <b style="color:var(--red)">Microphone blocked!</b><br><span style="font-size:10px;color:var(--text2)">'+(mob?'📱 URL বারের 🔒 → Permissions → Microphone → Allow → Reload':'💻 URL বারের 🔒/ⓘ → Site settings → Microphone → Allow → Reload')+'</span>');
+      toast('Microphone allow করুন তারপর page reload করুন','error');
+    } else if(e.error==='no-speech'){
+      vStatus('কিছু শোনা যায়নি — আবার চাপুন');
+      toast('কিছু শোনা যায়নি — আবার চাপুন','warning');
+    } else {
+      toast('Voice error: '+e.error,'warning');
+    }
+  };
+  r.onend=()=>stopVoice();
+  return r;
+}
+
+function toggleLang(){
+  langEN=!langEN;
+  voiceLang=langEN?'en-IN':'bn-BD';
+  recognition=buildRec();
+  document.getElementById('lang-btn').textContent=langEN?'🇮🇳 EN':'🇧🇩 BN';
+  toast('Voice: '+(langEN?'English — say "socket","elbow","pipe"':'বাংলা — বলুন "সকেট","এলবো","পাইপ"'),'info');
+}
+
+document.getElementById('voice-btn').addEventListener('click',()=>{
+  if(isListening){stopVoice();return;}
+  if(!recognition)recognition=buildRec();
+  if(!recognition){toast('Chrome/Edge browser use করুন','error');return;}
+  isListening=true;
+  document.getElementById('voice-btn').classList.add('listening');
+  document.getElementById('voice-btn').textContent='⏹ STOP';
+  document.getElementById('voice-wave').classList.add('active');
+  vStatus('<b style="color:var(--amber)">🎤 '+(langEN?'Speak now: socket / elbow / pipe...':'বলুন: সকেট / এলবো / নিপেল / পাইপ...')+'</b>');
+  try{recognition.start();}
+  catch(e){recognition=buildRec();try{recognition&&recognition.start();}catch(e2){stopVoice();}}
+});
+
+function stopVoice(){
+  isListening=false;
+  const b=document.getElementById('voice-btn');if(b){b.classList.remove('listening');b.textContent='🎤 VOICE';}
+  const w=document.getElementById('voice-wave');if(w)w.classList.remove('active');
+  try{recognition&&recognition.stop();}catch(e){}
+}
+
+function vStatus(html){document.getElementById('voice-status').innerHTML=html;}
+
+// ── AI CHAT ──
+let chatInit=false;
+function initChat(){
+  if(chatInit)return;chatInit=true;
+  aiMsg('SYSTEM ONLINE ⚙<br><br>আমি Shishir Khan Enterprise-এর AI Manager। দোকানের সকল তথ্য realtime বিশ্লেষণ করি।');
+}
+function aiMsg(html){const m=document.getElementById('chat-msgs');const d=document.createElement('div');d.className='msg ai';d.innerHTML='<div class="msg-sender">⚙ AI</div>'+html;m.appendChild(d);m.scrollTop=m.scrollHeight;}
+function userMsg(t){const m=document.getElementById('chat-msgs');const d=document.createElement('div');d.className='msg user';d.innerHTML='<div class="msg-sender">USER</div>'+t;m.appendChild(d);m.scrollTop=m.scrollHeight;}
+function typingMsg(){const m=document.getElementById('chat-msgs');const d=document.createElement('div');d.className='msg ai';d.id='typ';d.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';m.appendChild(d);m.scrollTop=m.scrollHeight;return d;}
+function sendChat(){
+  const inp=document.getElementById('chat-input');const q=inp.value.trim();if(!q)return;inp.value='';
+  userMsg(q);const t=typingMsg();
+  setTimeout(()=>{t.remove();aiMsg(aiAnswer(q));},600+Math.random()*300);
+}
+document.getElementById('chat-input').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
+document.getElementById('chat-send').addEventListener('click',sendChat);
+document.querySelectorAll('.quick-q[data-q]').forEach(q=>q.addEventListener('click',()=>{document.getElementById('chat-input').value=q.dataset.q;sendChat();}));
+function aiAnswer(q){
+  const t=td(),ts=sales.filter(s=>s.date===t);
+  const sal=ts.reduce((a,s)=>a+s.sell*s.qty,0);
+  const pro=ts.reduce((a,s)=>a+(s.sell-s.buy)*s.qty,0);
+  const mar=sal>0?Math.round(pro/sal*100):0;
+  const low=products.filter(p=>p.stock<=p.min);
+  const qn=q.toLowerCase();
+  if(qn.includes('লাভ'))return 'আজকের লাভ: <b style="color:var(--green)">৳'+pro.toLocaleString()+'</b><br>মার্জিন: '+mar+'% · বিক্রি: ৳'+sal.toLocaleString()+' · '+ts.length+' transaction';
+  if(qn.includes('বিক্রি')){if(!ts.length)return 'আজকে এখনো বিক্রি হয়নি।';return 'আজকে '+ts.length+' টি বিক্রি · মোট <b style="color:var(--cyan)">৳'+sal.toLocaleString()+'</b><br>'+ts.slice(0,5).map(s=>'▸ '+s.name+' × '+s.qty+' = ৳'+(s.sell*s.qty).toLocaleString()).join('<br>');}
+  if(qn.includes('stock')||qn.includes('কম')){if(!low.length)return '✅ সব পণ্যের stock ঠিক আছে।';return '⚠️ '+low.length+' টি পণ্যে stock কম:<br>'+low.slice(0,6).map(p=>'▸ <b>'+p.name+'</b>: '+p.stock+' '+p.unit+' (min '+p.min+')').join('<br>');}
+  if(qn.includes('বেশি')||qn.includes('top')){const cnt={};sales.forEach(s=>{cnt[s.name]=(cnt[s.name]||0)+s.qty;});const sr=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);if(!sr.length)return 'এখনো বিক্রির ডেটা নেই।';return '🏆 সবচেয়ে বেশি বিক্রিত:<br>'+sr.slice(0,5).map((x,i)=>(i+1)+'. <b>'+x[0]+'</b>: '+x[1]+' পিস').join('<br>');}
+  if(qn.includes('gi')||qn.includes('জিআই')){const gi=products.filter(p=>p.cat==='GI ফিটিংস');return 'GI ফিটিংস: মোট <b>'+gi.length+'</b> ধরন<br>'+gi.slice(0,5).map(p=>'▸ '+p.name+': ৳'+p.sell+'/'+p.unit+' · stock: '+p.stock).join('<br>');}
+  if(qn.includes('upvc')||qn.includes('পাইপ')){const u=products.filter(p=>p.cat.includes('UPVC'));return 'UPVC: মোট <b>'+u.length+'</b> ধরন<br>'+u.slice(0,5).map(p=>'▸ '+p.name+': ৳'+p.sell+' · stock: '+p.stock+p.unit).join('<br>');}
+  if(qn.includes('মোট')){const at=sales.reduce((a,s)=>a+s.sell*s.qty,0);const ap=sales.reduce((a,s)=>a+(s.sell-s.buy)*s.qty,0);return 'মোট বিক্রি: <b style="color:var(--cyan)">৳'+at.toLocaleString()+'</b><br>মোট লাভ: <b style="color:var(--green)">৳'+ap.toLocaleString()+'</b><br>মোট transactions: '+sales.length;}
+  return 'জিজ্ঞেস করুন:<br>• "আজকে লাভ কত?"<br>• "stock কম কোথায়?"<br>• "কোন পণ্য বেশি বিকিয়েছে?"<br>• "GI ফিটিংস এর দাম কত?"<br>• "মোট বিক্রি কত?"';
+}
+
+// ── MODAL/TOAST/UTILS ──
+function openModal(id){document.getElementById(id).classList.add('open');document.body.style.overflow='hidden'}
+function closeModal(id){document.getElementById(id).classList.remove('open');document.body.style.overflow=''}
+const ICONS={success:'✓',error:'✕',info:'i',warning:'!'};
+function toast(msg,type='info'){
+  const c=document.getElementById('toast-container');const t=document.createElement('div');
+  t.className='toast '+type;t.innerHTML='<div class="toast-icon">'+ICONS[type]+'</div>'+msg;
+  c.appendChild(t);setTimeout(()=>{t.classList.add('exit');setTimeout(()=>t.remove(),350);},3500);
+}
+function rtFeed(msg){
+  const f=document.getElementById('rtFeed');f.textContent=msg;f.style.display='block';
+  setTimeout(()=>{f.style.display='none';},4000);
+}
+
+// ── BINDINGS ──
+document.getElementById('add-product-btn').addEventListener('click',openAddProd);
+document.getElementById('add-product-btn2').addEventListener('click',openAddProd);
+document.getElementById('add-sale-btn').addEventListener('click',openSaleModal);
+document.getElementById('add-sale-btn2').addEventListener('click',openSaleModal);
+document.getElementById('reset-btn').addEventListener('click',()=>{
+  if(!confirm('সব ডেমো ডেটা রিসেট করবেন?'))return;
+  products=JSON.parse(JSON.stringify(DEMO_PRODUCTS));
+  sales=JSON.parse(JSON.stringify(DEMO_SALES));
+  sv();renderOverview();updateStats();toast('Demo data reset হয়েছে','info');
+});
+
+// ── INIT ──
+sv(); // save demo data if first time
+updateStats();
+renderOverview();
+</script>
+</body>
+</html>
